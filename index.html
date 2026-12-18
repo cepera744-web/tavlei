@@ -2,70 +2,189 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Тавлеи Древней Руси — Реконструкция Сергея Крюкова</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Тавлеи Древней Руси</title>
+<script src="/sdk.js"></script>
 <style>
   :root {
-    --bg-dark: #1c1510; --birch-light: #e7cfa3; --birch-dark: #caa66e;
-    --throne-gold: #d49b27; --fortress-bg: #7a2e1d; --line-ink: #3c2212;
-    --text-main: #f4e6cc; --text-muted: #c7b08a; --accent-gold: #e5b244;
+    --bg-dark: #1c1510;
+    --birch-light: #e7cfa3;
+    --birch-dark: #caa66e;
+    --throne-gold: #d49b27;
+    --fortress-bg: #7a2e1d;
+    --line-ink: #3c2212;
+    --text-main: #f4e6cc;
+    --text-muted: #c7b08a;
+    --accent-gold: #e5b244;
+    --panel-w: 360px;
+    --board-size: 360px;
   }
-  * { box-sizing: border-box; user-select: none; }
-body {
-  margin: 0; padding: 12px;
-  width: 100%; overflow-x: hidden;
-  background: radial-gradient(circle at top, #2e2016 0%, var(--bg-dark) 85%);
-  color: var(--text-main); font-family: 'Georgia', 'Times New Roman', serif;
-  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-}
-  header { text-align: center; max-width: 720px; margin-bottom: 14px; }
-  header h1 {
-    margin: 0 0 4px 0; font-size: clamp(1.5rem, 3.5vw, 2.2rem);
-    letter-spacing: 2px; color: var(--accent-gold); text-transform: uppercase;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
-  }
-  header .subtitle { font-size: 0.95rem; color: var(--text-muted); font-style: italic; }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; max-width: 720px; }
-  button, select {
-    background: linear-gradient(180deg, #52321d 0%, #362011 100%);
-    color: var(--text-main); border: 1px solid #8c6034; border-radius: 6px;
-    padding: 8px 14px; font-family: inherit; font-size: 0.92rem; cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
-  }
-  button:hover, select:hover { border-color: var(--accent-gold); background: linear-gradient(180deg, #633d24 0%, #422715 100%); }
-  .status-bar {
-    background: rgba(58, 35, 20, 0.85); border: 1px solid #7d532b; border-radius: 8px;
-    padding: 10px 18px; margin-bottom: 14px; text-align: center;
-    min-width: 300px; max-width: 540px; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-  }
-  .status-turn { font-size: 1.1rem; font-weight: bold; color: var(--accent-gold); }
-  .status-info { font-size: 0.86rem; color: var(--text-muted); margin-top: 4px; }
-   .board-frame {
+
+  * {
     box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
     width: 100%;
-    max-width: 520px;
-    margin: 0 auto;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: radial-gradient(circle at top, #2e2016 0%, var(--bg-dark) 85%);
+    color: var(--text-main);
+    font-family: 'Georgia', 'Times New Roman', serif;
+  }
+
+  .app {
+    width: 100%;
+    height: 100%;
+    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .side-panel {
+    width: var(--panel-w);
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  header {
+    text-align: center;
+    margin: 0;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.05rem, 3.8vw, 1.5rem);
+    letter-spacing: 1.4px;
+    color: var(--accent-gold);
+    text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    line-height: 1.15;
+  }
+
+  header .subtitle {
+    margin-top: 2px;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-style: italic;
+    line-height: 1.2;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .controls .full-row {
+    grid-column: 1 / -1;
+  }
+
+  button, select {
+    width: 100%;
+    height: 32px;
+    background: linear-gradient(180deg, #52321d 0%, #362011 100%);
+    color: var(--text-main);
+    border: 1px solid #8c6034;
+    border-radius: 6px;
+    padding: 0 8px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  button:hover:not(:disabled), select:hover:not(:disabled) {
+    border-color: var(--accent-gold);
+    background: linear-gradient(180deg, #633d24 0%, #422715 100%);
+  }
+
+  select:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .status-bar {
+    width: 100%;
+    background: rgba(58, 35, 20, 0.88);
+    border: 1px solid #7d532b;
+    border-radius: 8px;
+    padding: 6px 10px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+
+  .status-turn {
+    font-size: 0.88rem;
+    font-weight: bold;
+    color: var(--accent-gold);
+    line-height: 1.2;
+  }
+
+  .status-info {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    line-height: 1.25;
+  }
+
+  .board-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board-frame {
+    width: var(--board-size);
+    height: var(--board-size);
     background: linear-gradient(135deg, #4b2d19 0%, #2b180c 100%);
-    padding: 10px;
+    padding: 6px;
     border-radius: 12px;
     border: 3px solid #8a5e32;
     box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+    flex-shrink: 0;
   }
+
   .board, .board.size-9 {
-    box-sizing: border-box;
     display: grid;
     width: 100%;
-    aspect-ratio: 1 / 1;
+    height: 100%;
     grid-template-columns: repeat(9, minmax(0, 1fr));
     grid-template-rows: repeat(9, minmax(0, 1fr));
     border: 2px solid var(--line-ink);
     background: var(--birch-light);
     overflow: hidden;
   }
+
   .board.size-11 {
     grid-template-columns: repeat(11, minmax(0, 1fr));
     grid-template-rows: repeat(11, minmax(0, 1fr));
   }
+
   .cell {
     min-width: 0;
     min-height: 0;
@@ -76,6 +195,7 @@ body {
     justify-content: center;
     cursor: pointer;
   }
+
   .cell.light { background-color: var(--birch-light); }
   .cell.dark { background-color: var(--birch-dark); }
   .cell.throne { background: radial-gradient(circle, #f3c65f 0%, var(--throne-gold) 80%); }
@@ -84,39 +204,116 @@ body {
   .cell.throne .cell-ornament, .cell.fortress .cell-ornament { opacity: 0.65; }
   .cell.valid-move::after {
     content: ''; position: absolute; width: 34%; height: 34%; border-radius: 50%;
-    background: rgba(34, 139, 34, 0.8); box-shadow: 0 0 8px rgba(50, 205, 50, 0.9);
+    background: rgba(34, 139, 34, 0.85); box-shadow: 0 0 8px rgba(50, 205, 50, 0.9);
     z-index: 3; pointer-events: none;
   }
   .cell.last-move { box-shadow: inset 0 0 0 2px rgba(229, 178, 68, 0.85); }
   .piece {
-    width: 78%; height: 78%; border-radius: 50%; position: relative; z-index: 2;
+    width: 80%; height: 80%; border-radius: 50%; position: relative; z-index: 2;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.65), inset 0 2px 3px rgba(255,255,255,0.35);
-    transition: transform 0.15s ease;
+    transform: translateY(-2px); transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
-  .piece.selected { transform: scale(1.13); box-shadow: 0 0 14px 3px #ffdf73, 0 4px 8px rgba(0,0,0,0.8); }
-  .piece.king { background: radial-gradient(circle at 30% 30%, #ffe680 0%, #d4941c 65%, #7d5106 100%); border: 2px solid #fff3b8; }
-  .piece.defender { background: radial-gradient(circle at 30% 30%, #fff6e3 0%, #d8bc8c 70%, #8f7245 100%); border: 2px solid #593b1d; }
-  .piece.attacker { background: radial-gradient(circle at 30% 30%, #4f3b32 0%, #241813 70%, #0d0806 100%); border: 2px solid #a87b46; }
-  .piece svg { width: 66%; height: 66%; }
-  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 14px; font-size: 0.88rem; color: var(--text-muted); }
-  .legend-item { display: flex; align-items: center; gap: 7px; }
-  .legend-dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; }
-  footer.author-card {
-    margin-top: 22px; max-width: 680px; width: 100%;
-    background: linear-gradient(180deg, rgba(64, 39, 22, 0.92) 0%, rgba(36, 21, 12, 0.96) 100%);
-    border: 1px solid #8c6034; border-radius: 10px; padding: 16px 20px; text-align: center;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+  .piece::after {
+    content: ''; position: absolute; top: 10%; left: 15%; width: 36%; height: 24%;
+    border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 75%);
+    pointer-events: none;
   }
-  footer.author-card h3 { margin: 0 0 8px 0; color: var(--accent-gold); font-size: 1.05rem; }
-  footer.author-card p { margin: 0 0 12px 0; font-size: 0.9rem; line-height: 1.45; color: var(--text-main); }
-  .cta-buttons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .cta-btn {
-    text-decoration: none; padding: 9px 16px; border-radius: 6px; font-size: 0.9rem;
-    font-weight: bold; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  .piece svg { width: 66%; height: 66%; pointer-events: none; }
+  .piece.king {
+    background: radial-gradient(circle at 35% 30%, #fff59d 0%, #fbc02d 45%, #b26a00 88%, #5d3200 100%);
+    box-shadow: 0 4px 0 #6d3b00, 0 8px 12px rgba(0,0,0,0.75), inset 0 2px 4px rgba(255,255,255,0.9);
+    border: 2px solid #ffe082;
   }
-  .cta-btn.books { background: linear-gradient(180deg, #e5b244 0%, #b8821c 100%); color: #1c1108; border: 1px solid #ffe08a; }
-  .cta-btn.order { background: linear-gradient(180deg, #7a2e1d 0%, #521c10 100%); color: #f7e8ce; border: 1px solid #c96a53; }
+  .piece.defender {
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f3e5c2 48%, #bfa06a 90%, #6e5227 100%);
+    box-shadow: 0 4px 0 #7a5c2e, 0 7px 10px rgba(0,0,0,0.65), inset 0 2px 3px rgba(255,255,255,0.95);
+    border: 2px solid #fff8e1;
+  }
+  .piece.attacker {
+    background: radial-gradient(circle at 35% 30%, #75655e 0%, #372c28 50%, #17110f 92%, #000000 100%);
+    box-shadow: 0 4px 0 #0f0a08, 0 7px 10px rgba(0,0,0,0.8), inset 0 2px 3px rgba(255,255,255,0.4);
+    border: 2px solid #8d6e63;
+  }
+  .piece.selected {
+    transform: translateY(-7px) scale(1.1);
+    box-shadow: 0 10px 18px rgba(255, 213, 79, 0.85), 0 4px 0 #b26a00;
+  }
+
+  .legend {
+    width: var(--panel-w);
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  .app.landscape {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  .app.landscape .side-panel {
+    width: var(--panel-w);
+    max-height: 100%;
+    justify-content: center;
+  }
+  .app.landscape header {
+    text-align: left;
+  }
+  .app.landscape header h1 {
+    font-size: clamp(1rem, 2.2vw, 1.45rem);
+  }
+  .app.landscape .status-bar {
+    text-align: left;
+  }
+  .app.landscape .legend {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .app.landscape .board-area {
+    width: auto;
+    height: 100%;
+    flex: 0 0 auto;
+  }
+  .app.compact button,
+  .app.compact select {
+    height: 27px;
+    font-size: 0.73rem;
+    padding: 0 6px;
+  }
+  .app.compact .side-panel {
+    gap: 4px;
+  }
+  .app.compact .controls {
+    gap: 4px;
+  }
+  .app.compact header .subtitle {
+    display: none;
+  }
+  .app.compact .status-bar {
+    padding: 4px 8px;
+  }
+  .app.compact .status-turn {
+    font-size: 0.8rem;
+  }
+  .app.compact .status-info {
+    font-size: 0.69rem;
+  }
+  .app.compact .legend {
+    font-size: 0.69rem;
+    gap: 2px 8px;
+  }
+
   .modal-overlay {
     display: none; position: fixed; inset: 0; background: rgba(10, 6, 3, 0.85);
     z-index: 100; align-items: center; justify-content: center; padding: 16px;
@@ -124,102 +321,63 @@ body {
   .modal-overlay.active { display: flex; }
   .modal-box {
     background: #f2dfb9; color: #2b180c; border: 4px solid #6b4222; border-radius: 10px;
-    max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 22px;
+    max-width: 540px; width: 100%; max-height: 88dvh; overflow-y: auto; padding: 20px;
   }
   .modal-box h2 { margin-top: 0; color: #6e2414; border-bottom: 2px solid #b58d54; padding-bottom: 8px; }
   .modal-box ul { padding-left: 20px; line-height: 1.5; }
   .modal-box li { margin-bottom: 8px; }
-  .modal-close { background: #6e2414; color: #fff6e3; border: none; padding: 9px 18px; margin-top: 10px; font-weight: bold; }
-.piece {
-  width: 80%; height: 80%; border-radius: 50%;
-  position: relative; z-index: 2;
-  display: flex; align-items: center; justify-content: center;
-  transform: translateY(-4px);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-.piece::after {
-  content: ''; position: absolute;
-  top: 10%; left: 15%; width: 36%; height: 24%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 75%);
-  pointer-events: none;
-}
-.piece.king {
-  background: radial-gradient(circle at 35% 30%, #fff59d 0%, #fbc02d 45%, #b26a00 88%, #5d3200 100%) !important;
-  box-shadow: 0 7px 0 #6d3b00, 0 13px 18px rgba(0,0,0,0.75), inset 0 2px 4px rgba(255,255,255,0.9) !important;
-  border: 2px solid #ffe082 !important;
-}
-.piece.defender {
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f3e5c2 48%, #bfa06a 90%, #6e5227 100%) !important;
-  box-shadow: 0 6px 0 #7a5c2e, 0 11px 15px rgba(0,0,0,0.65), inset 0 2px 3px rgba(255,255,255,0.95) !important;
-  border: 2px solid #fff8e1 !important;
-}
-.piece.attacker {
-  background: radial-gradient(circle at 35% 30%, #75655e 0%, #372c28 50%, #17110f 92%, #000000 100%) !important;
-  box-shadow: 0 6px 0 #0f0a08, 0 11px 15px rgba(0,0,0,0.8), inset 0 2px 3px rgba(255,255,255,0.4) !important;
-  border: 2px solid #8d6e63 !important;
-}
-.piece.selected {
-  transform: translateY(-10px) scale(1.1) !important;
-  box-shadow: 0 14px 22px rgba(255, 213, 79, 0.85), 0 6px 0 #b26a00 !important;
-}
+  .modal-close {
+    width: auto; height: auto;
+    background: #6e2414; color: #fff6e3; border: none; padding: 10px 20px; margin-top: 10px; font-weight: bold;
+  }
 </style>
 </head>
-<body>
-<header>
-  <h1>Тавлеи Древней Руси</h1>
-  <div class="subtitle">Историческая настольная стратегия IX–XI вв. • Реконструкция Сергея Крюкова</div>
-</header>
-<div class="controls">
-  <select id="gameMode" onchange="resetGame()">
-    <option value="ai_defender">Играть за Русь (Князь) против ИИ</option>
-    <option value="ai_attacker">Играть за Нападающих против ИИ</option>
-    <option value="pvp">Вдвоем на одном экране</option>
-  </select>
-  <select id="aiLevel" onchange="resetGame()">
-    <option value="1">Уровень: Отрок (лёгкий)</option>
-    <option value="2" selected>Уровень: Дружинник (средний)</option>
-    <option value="3">Уровень: Воевода (сложный)</option>
-  </select>
-  <button onclick="resetGame()">Новая сеча</button>
-  <button onclick="undoMove()">Отменить ход</button>
-  <button onclick="openRules()">Свиток правил</button>
-  <select id="boardSize" onchange="resetGame()">
-    <option value="9" selected>Доска: 9×9 (Классика)</option>
-    <option value="11">Доска: 11×11 (Большая сеча)</option>
-  </select>
-</div>
-<div class="status-bar">
-  <div class="status-turn" id="turnText">Ход Нападающих (тёмные)</div>
-  <div class="status-info" id="infoText">Нападающие начинают первыми. Выберите воина для хода.</div>
-<div class="board-frame"><div class="board" id="board"></div></div>
-<div class="legend">
-  <div class="legend-item"><span class="legend-dot" style="background:#d4941c; border:1px solid #fff3b8;"></span><span>Князь (цель — угловая Крепость)</span></div>
-  <div class="legend-item"><span class="legend-dot" style="background:#d8bc8c; border:1px solid #593b1d;"></span><span>Дружина Руси (8 воинов)</span></div>
-  <div class="legend-item"><span class="legend-dot" style="background:#241813; border:1px solid #a87b46;"></span><span>Нападающие (16 воинов)</span></div>
-</div>
-<footer class="author-card">
-  <h3>Авторская реконструкция и мастерская Сергея Крюкова</h3>
-  <p>Понравилась древнерусская стратегия? Читайте книги автора на Литрес (<strong>буду рад любому донату!</strong>) или закажите физический подарочный набор <strong>«Тавлеи»</strong> ручной работы (в архитектурном бетоне, массиве дальневосточного дерева или индивидуальном исполнении).</p>
-  <div class="cta-buttons">
-    <a class="cta-btn books" href="https://lit.to/exrwta" target="_blank" rel="noopener noreferrer">📚 Книги автора на Литрес (буду рад любому донату)</a>
-    <button type="button" class="cta-btn order" onclick="copyOrderEmail()">✉️ Заказать набор «Тавлеи»: cepera744@gmail.com</button>
+<body oncontextmenu="return false;" ondragstart="return false;">
+<div class="app" id="app">
+  <div class="side-panel" id="sidePanel">
+    <header>
+      <h1>Тавлеи Древней Руси</h1>
+      <div class="subtitle">Историческая настольная стратегия IX–XI вв.</div>
+    </header>
+    <div class="controls">
+      <select id="gameMode" class="full-row" onchange="resetGame(false)">
+        <option value="ai_defender">За Русь (Князь) против ИИ</option>
+        <option value="ai_attacker">За Нападающих против ИИ</option>
+        <option value="pvp">Вдвоём на одном экране</option>
+      </select>
+      <select id="aiLevel" onchange="resetGame(false)">
+        <option value="1">Уровень: Отрок</option>
+        <option value="2" selected>Уровень: Дружинник</option>
+        <option value="3">Уровень: Воевода</option>
+      </select>
+      <select id="boardSize" onchange="resetGame(false)">
+        <option value="9" selected>Доска: 9×9</option>
+        <option value="11">Доска: 11×11</option>
+      </select>
+      <button onclick="resetGame(true)">Новая сеча</button>
+      <button onclick="undoMove()">Отменить ход</button>
+      <button id="btnRules" onclick="openRules()">Свиток правил</button>
+      <button id="btnFullscreen" onclick="toggleFullscreen()">На весь экран</button>
+    </div>
+    <div class="status-bar">
+      <div class="status-turn" id="turnText">Ход Нападающих (тёмные)</div>
+      <div class="status-info" id="infoText">Нападающие начинают первыми. Выберите воина для хода.</div>
+    </div>
+    <div class="legend" id="legendBox">
+      <div class="legend-item"><span class="legend-dot" style="background:#d4941c; border:1px solid #fff3b8;"></span><span>Князь (цель — угловая Крепость)</span></div>
+      <div class="legend-item"><span class="legend-dot" style="background:#d8bc8c; border:1px solid #593b1d;"></span><span>Дружина Руси</span></div>
+      <div class="legend-item"><span class="legend-dot" style="background:#241813; border:1px solid #a87b46;"></span><span>Нападающие</span></div>
+    </div>
   </div>
-  <div id="emailCopiedBox" style="display:none; margin-top:10px; padding:8px; background:rgba(34,139,34,0.25); border:1px solid #6fdc6f; border-radius:6px; color:#9eff9e; font-size:0.9rem;">
-    ✅ Почта <strong>cepera744@gmail.com</strong> скопирована! Вставьте её (Ctrl+V) в любое письмо для заказа набора.
+  <div class="board-area" id="boardArea">
+    <div class="board-frame"><div class="board" id="board"></div></div>
   </div>
-</footer>
+</div>
+
 <div class="modal-overlay" id="rulesModal">
   <div class="modal-box">
-    <h2>Свиток правил «Тавлей» (9×9)</h2>
-    <ul>
-      <li><strong>Две неравные силы:</strong> В центре на золотом Троне стоит Князь в окружении 8 Дружинников. По краям доски четырьмя отрядами стоят 16 Нападающих. Первыми всегда ходят Нападающие.</li>
-      <li><strong>Как ходят фигуры:</strong> Все воины и сам Князь ходят как шахматная ладья — на любое число свободных клеток по вертикали или горизонтали (перепрыгивать через фигуры нельзя).</li>
-      <li><strong>Запретные клетки:</strong> На центральный Трон и в 4 угловые Крепости может вставать только Князь. Обычные воины могут лишь пролетать мимо пустого Трона.</li>
-      <li><strong>Взятие в тиски:</strong> Вражеский воин (кроме Князя) снимается с доски, если зажать его с двух противоположных сторон своими фигурами. Угловая Крепость и пустой Трон также помогают зажать врага как наковальня.</li>
-      <li><strong>Победа Руси:</strong> Князь прорвал осаду и встал на любую из 4 угловых Крепостей.</li>
-      <li><strong>Победа Нападающих:</strong> Князь окружён врагами со всех 4 сторон (или с 3 сторон у края доски либо у пустого Трона).</li>
-    </ul>
+    <h2>Свиток правил «Тавлей»</h2>
+    <ul></ul>
     <button class="modal-close" onclick="closeRules()">Понятно, в бой!</button>
   </div>
 </div>
@@ -227,15 +385,205 @@ body {
   <div class="modal-box" style="text-align:center;">
     <h2 id="winTitle">Победа!</h2>
     <p id="winDesc" style="font-size:1.05rem; line-height:1.5;"></p>
-    <div class="cta-buttons" style="margin: 16px 0;">
-      <a class="cta-btn books" href="https://lit.to" target="_blank" rel="noopener noreferrer">📚 Книги автора (буду рад любому донату)</a>
-      <button type="button" class="cta-btn order" onclick="copyOrderEmail()">✉️ Заказать каменные/деревянные Тавлеи</button>
-    </div>
     <button class="modal-close" onclick="closeWinAndReset()">Сыграть ещё раз</button>
   </div>
 </div>
 <script>
-   let SIZE = 9;
+  let currentLang = 'ru';
+  const I18N = {
+    ru: {
+      title: 'Тавлеи Древней Руси',
+      subtitle: 'Историческая настольная стратегия IX–XI вв.',
+      mode_def: 'За Русь (Князь) против ИИ',
+      mode_att: 'За Нападающих против ИИ',
+      mode_pvp: 'Вдвоём на одном экране',
+      ai_1: 'Уровень: Отрок',
+      ai_2: 'Уровень: Дружинник',
+      ai_3: 'Уровень: Воевода',
+      btn_new: 'Новая сеча',
+      btn_undo: 'Отменить ход',
+      btn_rules: 'Свиток правил',
+      btn_fs_on: 'На весь экран',
+      btn_fs_off: 'Обычный экран',
+      size_9: 'Доска: 9×9',
+      size_11: 'Доска: 11×11',
+      leg_king: 'Князь (цель — угловая Крепость)',
+      leg_def: 'Дружина Руси',
+      leg_att: 'Нападающие',
+      turn_att: 'Ход Нападающих (тёмные)',
+      turn_def: 'Ход Руси (Князь и Дружина)',
+      info_cap: 'Взято в тиски воинов: ',
+      info_att: 'Окружите Князя с 4 сторон.',
+      info_def: 'Прорвитесь Князем в любую угловую Крепость.',
+      win_def_t: '🏆 Победа Руси!',
+      win_att_t: '⚔️ Победа Нападающих!',
+      win_def_d: 'Князь прорвал вражеское кольцо и укрылся в неприступной Крепости!',
+      win_att_d: 'Вражеские отряды сомкнули тиски вокруг Князя!',
+      btn_again: 'Сыграть ещё раз',
+      rules_h: 'Свиток правил «Тавлей»',
+      rules_ok: 'Понятно, в бой!',
+      rules_list: [
+        '<strong>Две неравные силы:</strong> В центре на золотом Троне стоит Князь в окружении Дружинников. По краям доски стоят Нападающие. Первыми всегда ходят Нападающие.',
+        '<strong>Как ходят фигуры:</strong> Все воины и сам Князь ходят как шахматная ладья — на любое число свободных клеток по вертикали или горизонтали (перепрыгивать через фигуры нельзя).',
+        '<strong>Запретные клетки:</strong> На центральный Трон и в 4 угловые Крепости может вставать только Князь. Обычные воины могут лишь пролетать мимо пустого Трона.',
+        '<strong>Взятие в тиски:</strong> Вражеский воин (кроме Князя) снимается с доски, если зажать его с двух противоположных сторон своими фигурами. Угловая Крепость и пустой Трон также помогают зажать врага как наковальня.',
+        '<strong>Победа Руси:</strong> Князь прорвал осаду и встал на любую из 4 угловых Крепостей.',
+        '<strong>Победа Нападающих:</strong> Князь окружён врагами со всех 4 сторон (или с 3 сторон у края доски либо у пустого Трона).'
+      ]
+    },
+    en: {
+      title: 'Tavlei of Ancient Rus',
+      subtitle: 'Historical Board Strategy of the IX–XI Centuries',
+      mode_def: 'Play as Rus (Prince) vs AI',
+      mode_att: 'Play as Attackers vs AI',
+      mode_pvp: '2 Players (Hotseat)',
+      ai_1: 'AI: Squire (Easy)',
+      ai_2: 'AI: Guardsman (Medium)',
+      ai_3: 'AI: Voivode (Hard)',
+      btn_new: 'New Battle',
+      btn_undo: 'Undo Move',
+      btn_rules: 'Scroll of Rules',
+      btn_fs_on: 'Fullscreen',
+      btn_fs_off: 'Exit Fullscreen',
+      size_9: 'Board: 9×9',
+      size_11: 'Board: 11×11',
+      leg_king: 'Prince (Goal: Corner Fortress)',
+      leg_def: 'Rus Druzhina (Defenders)',
+      leg_att: 'Attackers',
+      turn_att: 'Attackers Turn (Dark)',
+      turn_def: 'Rus Turn (Prince & Druzhina)',
+      info_cap: 'Warriors captured in pincers: ',
+      info_att: 'Surround the Prince on all 4 sides.',
+      info_def: 'Break through with the Prince to any corner Fortress.',
+      win_def_t: '🏆 Victory for Rus!',
+      win_att_t: '⚔️ Victory for Attackers!',
+      win_def_d: 'The Prince broke through the siege and reached an impregnable Fortress!',
+      win_att_d: 'Enemy forces closed the pincers around the Prince!',
+      btn_again: 'Play Again',
+      rules_h: 'Scroll of Rules — Tavlei',
+      rules_ok: 'Got it, to battle!',
+      rules_list: [
+        '<strong>Two Asymmetric Forces:</strong> The Prince stands on the golden Throne in the center surrounded by his Druzhina. Attackers stand along the edges. Attackers always move first.',
+        '<strong>Movement:</strong> All warriors and the Prince move like a chess rook — any number of empty squares vertically or horizontally (jumping over pieces is forbidden).',
+        '<strong>Restricted Squares:</strong> Only the Prince may land on the central Throne and the 4 corner Fortresses. Regular warriors may only pass over an empty Throne.',
+        '<strong>Custodial Capture:</strong> An enemy warrior (except the Prince) is captured when trapped between two of your pieces on opposite sides. Corner Fortresses and an empty Throne also act as an anvil.',
+        '<strong>Rus Victory:</strong> The Prince escapes the siege and reaches any of the 4 corner Fortresses.',
+        '<strong>Attackers Victory:</strong> The Prince is surrounded on all 4 sides (or 3 sides against the board edge or empty Throne).'
+      ]
+    }
+  };
+
+  function fitLayout() {
+    const app = document.getElementById('app');
+    const sidePanel = document.getElementById('sidePanel');
+    const legendBox = document.getElementById('legendBox');
+    if (!app || !sidePanel) return;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isLandscape = vw > vh * 1.05;
+
+    app.classList.toggle('landscape', isLandscape);
+    app.classList.toggle('compact', isLandscape ? vh < 430 : vh < 660);
+
+    if (isLandscape) {
+      if (legendBox && legendBox.parentElement !== sidePanel) {
+        sidePanel.appendChild(legendBox);
+      }
+      const panelW = Math.max(220, Math.min(340, Math.floor(vw * 0.36)));
+      document.documentElement.style.setProperty('--panel-w', panelW + 'px');
+      const availW = vw - panelW - 44;
+      const availH = vh - 16;
+      const bSize = Math.max(180, Math.min(availW, availH, 680));
+      document.documentElement.style.setProperty('--board-size', bSize + 'px');
+    } else {
+      if (legendBox && legendBox.parentElement !== app) {
+        app.appendChild(legendBox);
+      }
+      const maxW = Math.min(vw - 24, 520);
+      document.documentElement.style.setProperty('--panel-w', maxW + 'px');
+      const sideH = sidePanel.offsetHeight;
+      const legH = legendBox ? legendBox.offsetHeight : 0;
+      const availH = vh - sideH - legH - 30;
+      const bSize = Math.max(180, Math.min(maxW, availH));
+      document.documentElement.style.setProperty('--board-size', bSize + 'px');
+      document.documentElement.style.setProperty('--panel-w', bSize + 'px');
+    }
+  }
+
+  window.addEventListener('resize', fitLayout);
+  window.addEventListener('orientationchange', () => setTimeout(fitLayout, 60));
+
+  function applyLanguage(langCode) {
+    currentLang = (langCode && langCode.toLowerCase().startsWith('ru')) ? 'ru' : 'en';
+    const t = I18N[currentLang];
+    document.documentElement.lang = currentLang;
+    document.title = t.title;
+    document.querySelector('header h1').textContent = t.title;
+    document.querySelector('header .subtitle').textContent = t.subtitle;
+
+    const gm = document.getElementById('gameMode');
+    gm.options[0].text = t.mode_def;
+    gm.options[1].text = t.mode_att;
+    gm.options[2].text = t.mode_pvp;
+
+    const al = document.getElementById('aiLevel');
+    al.options[0].text = t.ai_1;
+    al.options[1].text = t.ai_2;
+    al.options[2].text = t.ai_3;
+
+    const btns = document.querySelectorAll('.controls button');
+    btns[0].textContent = t.btn_new;
+    btns[1].textContent = t.btn_undo;
+    btns[2].textContent = t.btn_rules;
+    updateFullscreenBtn();
+
+    const bs = document.getElementById('boardSize');
+    bs.options[0].text = t.size_9;
+    bs.options[1].text = t.size_11;
+
+    const legs = document.querySelectorAll('.legend-item span:last-child');
+    legs[0].textContent = t.leg_king;
+    legs[1].textContent = t.leg_def;
+    legs[2].textContent = t.leg_att;
+
+    document.querySelector('#rulesModal h2').textContent = t.rules_h;
+    document.querySelector('#rulesModal .modal-close').textContent = t.rules_ok;
+    document.querySelector('#rulesModal ul').innerHTML = t.rules_list.map(li => `<li>${li}</li>`).join('');
+    document.querySelector('#winModal .modal-close').textContent = t.btn_again;
+    fitLayout();
+  }
+
+  let ysdk = null;
+  const urlLang = new URLSearchParams(window.location.search).get('lang');
+  applyLanguage(urlLang || navigator.language || 'ru');
+
+  if (typeof YaGames !== 'undefined') {
+    YaGames.init().then(sdk => {
+      ysdk = sdk;
+      const sdkLang = ysdk.environment && ysdk.environment.i18n && ysdk.environment.i18n.lang;
+      if (sdkLang && !urlLang) applyLanguage(sdkLang);
+      if (ysdk.features && ysdk.features.LoadingAPI) {
+        ysdk.features.LoadingAPI.ready();
+      }
+      fitLayout();
+    }).catch(() => {});
+  }
+
+  function showAdAndRun(callback) {
+    if (ysdk && ysdk.adv && ysdk.adv.showFullscreenAdv) {
+      ysdk.adv.showFullscreenAdv({
+        callbacks: {
+          onClose: () => { if (callback) callback(); },
+          onError: () => { if (callback) callback(); }
+        }
+      });
+    } else {
+      if (callback) callback();
+    }
+  }
+
+  let SIZE = 9;
   const SETUP_9 = ["000111000","000010000","000020000","100020001","112232211","100020001","000020000","000010000","000111000"];
   const SETUP_11 = [
     "00011111000","00000100000","00000000000","10000200001","10002220001",
@@ -254,20 +602,28 @@ body {
   function isFortress(r, c) { return (r === 0 || r === SIZE - 1) && (c === 0 || c === SIZE - 1); }
   function isThrone(r, c) { const mid = Math.floor(SIZE / 2); return r === mid && c === mid; }
   function isSolarDecor(r, c) { return (r === 2 || r === SIZE - 3) && (c === 2 || c === SIZE - 3); }
-  function cloneBoard(s) { return s.map(function(row) { return row.slice(); }); }
+  function cloneBoard(s) { return s.map(row => row.slice()); }
 
-  function resetGame() {
-    if (aiTimeout) clearTimeout(aiTimeout); 
-  SIZE = Number(document.getElementById('boardSize').value);
- CORNERS = [{r:0,c:0},{r:0,c:SIZE-1},{r:SIZE-1,c:0},{r:SIZE-1,c:SIZE-1}];
- const boardEl = document.getElementById('board');
- boardEl.className = SIZE === 11 ? 'board size-11' : 'board size-9';
- const setup = SIZE === 11 ? SETUP_11 : SETUP_9;
- board = setup.map(function(r) { return r.split('').map(Number); });
+  function initNewBoard() {
+    if (aiTimeout) clearTimeout(aiTimeout);
+    SIZE = Number(document.getElementById('boardSize').value);
+    CORNERS = [{r:0,c:0},{r:0,c:SIZE-1},{r:SIZE-1,c:0},{r:SIZE-1,c:SIZE-1}];
+    const boardEl = document.getElementById('board');
+    boardEl.className = SIZE === 11 ? 'board size-11' : 'board size-9';
+    const setup = SIZE === 11 ? SETUP_11 : SETUP_9;
+    board = setup.map(r => r.split('').map(Number));
     currentTurn = 'attacker'; selected = null; validMoves = []; gameOver = false; history = []; lastMove = null;
     const mode = document.getElementById('gameMode').value;
-    document.getElementById('aiLevel').style.display = (mode === 'pvp') ? 'none' : 'inline-block';
-    renderBoard(); updateStatus(0); triggerAiIfNeeded();
+    document.getElementById('aiLevel').disabled = (mode === 'pvp');
+    renderBoard(); updateStatus(0); fitLayout(); triggerAiIfNeeded();
+  }
+
+  function resetGame(withAd) {
+    if (withAd) {
+      showAdAndRun(initNewBoard);
+    } else {
+      initNewBoard();
+    }
   }
 
   function undoMove() {
@@ -320,7 +676,7 @@ body {
   function checkWinner(state) {
     let kp = null, att = 0;
     for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
-      if (state[r][c] === 3) kp = { r: r, c: c };
+      if (state[r][c] === 3) kp = { r, c };
       if (state[r][c] === 1) att++;
     }
     if (!kp) return 'attacker';
@@ -344,6 +700,7 @@ body {
     }
     return list;
   }
+
   function evaluate(state, aiSide) {
     const w = checkWinner(state);
     if (w === aiSide) return 100000;
@@ -352,7 +709,7 @@ body {
     for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
       if (state[r][c] === 1) { att++; if ((r === 1 || r === SIZE - 2) && (c === 1 || c === SIZE - 2)) blockBonus += 55; }
       if (state[r][c] === 2) def++;
-      if (state[r][c] === 3) kp = { r: r, c: c };
+      if (state[r][c] === 3) kp = { r, c };
     }
     let kScore = 0;
     if (kp) {
@@ -377,7 +734,7 @@ body {
     const turnSide = maximizing ? aiSide : (aiSide === 'attacker' ? 'defender' : 'attacker');
     const moves = getAllMoves(state, turnSide);
     if (moves.length === 0) return maximizing ? -100000 : 100000;
-    moves.sort(function(a, b) { return (isFortress(b.tr, b.tc) ? 1 : 0) - (isFortress(a.tr, a.tc) ? 1 : 0); });
+    moves.sort((a, b) => (isFortress(b.tr, b.tc) ? 1 : 0) - (isFortress(a.tr, a.tc) ? 1 : 0));
     if (maximizing) {
       let maxEval = -Infinity;
       for (let i = 0; i < moves.length; i++) {
@@ -416,89 +773,160 @@ body {
       if (score > bestScore) { bestScore = score; bestMoves = [m]; }
       else if (Math.abs(score - bestScore) < 3) bestMoves.push(m);
     }
-    const ch = bestMoves[Math.floor(Math.random() * bestMoves.length)];
-    executeMove(ch.fr, ch.fc, ch.tr, ch.tc);
-  }
-
-  function handleCellClick(r, c) {
-    if (gameOver) return;
-    const mode = document.getElementById('gameMode').value;
-    if ((mode === 'ai_defender' && currentTurn === 'attacker') || (mode === 'ai_attacker' && currentTurn === 'defender')) return;
-    const p = board[r][c];
-    if ((currentTurn === 'attacker' && p === 1) || (currentTurn === 'defender' && (p === 2 || p === 3))) {
-      selected = { r: r, c: c }; validMoves = getValidMoves(r, c, board); renderBoard(); return;
-    }
-    if (selected && validMoves.some(function(m) { return m.r === r && m.c === c; })) executeMove(selected.r, selected.c, r, c);
+    const chosen = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    executeMove(chosen.fr, chosen.fc, chosen.tr, chosen.tc);
   }
 
   function executeMove(fr, fc, tr, tc) {
-    history.push({ board: cloneBoard(board), turn: currentTurn, lastMove: lastMove ? Object.assign({}, lastMove) : null });
+    history.push({ board: cloneBoard(board), turn: currentTurn, lastMove });
     const res = applyMove(board, fr, fc, tr, tc);
-    board = res.state; lastMove = { fromR: fr, fromC: fc, toR: tr, toC: tc }; selected = null; validMoves = [];
-    const w = checkWinner(board); renderBoard();
-    if (w) { gameOver = true; showVictory(w); return; }
+    board = res.state;
+    lastMove = { fr, fc, tr, tc };
+    selected = null;
+    validMoves = [];
+    const winner = checkWinner(board);
+    if (winner) {
+      gameOver = true;
+      renderBoard();
+      updateStatus(res.captured);
+      showVictory(winner);
+      return;
+    }
     currentTurn = currentTurn === 'attacker' ? 'defender' : 'attacker';
-    updateStatus(res.captured); triggerAiIfNeeded();
+    renderBoard();
+    updateStatus(res.captured);
+    triggerAiIfNeeded();
   }
 
   function triggerAiIfNeeded() {
-    if (gameOver) return;
-    const mode = document.getElementById('gameMode').value, lvl = document.getElementById('aiLevel').value;
-    if ((mode === 'ai_defender' && currentTurn === 'attacker') || (mode === 'ai_attacker' && currentTurn === 'defender')) {
-      const label = lvl === '1' ? 'Отрок' : (lvl === '2' ? 'Дружинник' : 'Воевода');
-      document.getElementById('infoText').textContent = 'Соперник (' + label + ') обдумывает ход...';
+    const mode = document.getElementById('gameMode').value;
+    if (gameOver || mode === 'pvp') return;
+    const isAiTurn = (mode === 'ai_defender' && currentTurn === 'attacker') || (mode === 'ai_attacker' && currentTurn === 'defender');
+    if (isAiTurn) {
       aiTimeout = setTimeout(makeAiMove, 320);
     }
   }
 
+  function onCellClick(r, c) {
+    if (gameOver) return;
+    const mode = document.getElementById('gameMode').value;
+    if ((mode === 'ai_defender' && currentTurn === 'attacker') || (mode === 'ai_attacker' && currentTurn === 'defender')) return;
+
+    const mv = validMoves.find(m => m.r === r && m.c === c);
+    if (selected && mv) {
+      executeMove(selected.r, selected.c, r, c);
+      return;
+    }
+
+    const p = board[r][c];
+    const isMine = (currentTurn === 'attacker' && p === 1) || (currentTurn === 'defender' && (p === 2 || p === 3));
+    if (isMine) {
+      selected = { r, c };
+      validMoves = getValidMoves(r, c, board);
+    } else {
+      selected = null;
+      validMoves = [];
+    }
+    renderBoard();
+  }
+
   function renderBoard() {
-    const el = document.getElementById('board'); el.innerHTML = '';
-    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
-      const cell = document.createElement('div');
-      cell.className = 'cell ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
-      if (isThrone(r, c)) { cell.classList.add('throne'); cell.innerHTML = '<div class="cell-ornament">' + SVG_ALATYR + '</div>'; }
-      else if (isFortress(r, c)) { cell.classList.add('fortress'); cell.innerHTML = '<div class="cell-ornament">' + SVG_ALATYR + '</div>'; }
-      else if (isSolarDecor(r, c)) { cell.innerHTML = '<div class="cell-ornament">' + SVG_SOLAR + '</div>'; }
-      if (lastMove && ((lastMove.fromR === r && lastMove.fromC === c) || (lastMove.toR === r && lastMove.toC === c))) cell.classList.add('last-move');
-      if (validMoves.some(function(m) { return m.r === r && m.c === c; })) cell.classList.add('valid-move');
-      const pv = board[r][c];
-      if (pv !== 0) {
-        const piece = document.createElement('div');
-        piece.className = 'piece ' + (pv === 3 ? 'king' : pv === 2 ? 'defender' : 'attacker');
-        if (selected && selected.r === r && selected.c === c) piece.classList.add('selected');
-        piece.innerHTML = pv === 3 ? SVG_KING_PIECE : pv === 2 ? SVG_DEFENDER_PIECE : SVG_ATTACKER_PIECE;
-        cell.appendChild(piece);
+    const boardEl = document.getElementById('board');
+    boardEl.innerHTML = '';
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const cell = document.createElement('div');
+        let cls = 'cell ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+        if (isThrone(r, c)) cls += ' throne';
+        else if (isFortress(r, c)) cls += ' fortress';
+        if (validMoves.some(m => m.r === r && m.c === c)) cls += ' valid-move';
+        if (lastMove && ((lastMove.fr === r && lastMove.fc === c) || (lastMove.tr === r && lastMove.tc === c))) cls += ' last-move';
+        cell.className = cls;
+        cell.onclick = () => onCellClick(r, c);
+
+        if (isThrone(r, c) || isFortress(r, c)) {
+          cell.innerHTML += `<div class="cell-ornament">${SVG_ALATYR}</div>`;
+        } else if (isSolarDecor(r, c)) {
+          cell.innerHTML += `<div class="cell-ornament">${SVG_SOLAR}</div>`;
+        }
+
+        const p = board[r][c];
+        if (p !== 0) {
+          const piece = document.createElement('div');
+          piece.className = 'piece ' + (p === 3 ? 'king' : (p === 2 ? 'defender' : 'attacker'));
+          if (selected && selected.r === r && selected.c === c) piece.classList.add('selected');
+          piece.innerHTML = p === 3 ? SVG_KING_PIECE : (p === 2 ? SVG_DEFENDER_PIECE : SVG_ATTACKER_PIECE);
+          cell.appendChild(piece);
+        }
+        boardEl.appendChild(cell);
       }
-      (function(ri, ci) { cell.onclick = function() { handleCellClick(ri, ci); }; })(r, c);
-      el.appendChild(cell);
     }
   }
 
-  function updateStatus(cap) {
-    const t = document.getElementById('turnText'), info = document.getElementById('infoText');
-    t.textContent = currentTurn === 'attacker' ? 'Ход Нападающих (тёмные)' : 'Ход Дружины Руси (светлые и Князь)';
-    t.style.color = currentTurn === 'attacker' ? '#e0a96d' : '#ffd970';
-    info.textContent = cap > 0 ? ('Взятие в тиски! Повержено воинов: ' + cap + '.') : 'Выберите свою фигуру и укажите клетку для хода.';
+  function updateStatus(capturedCount) {
+    if (typeof currentTurn === 'undefined') return;
+    const t = I18N[currentLang];
+    const turnEl = document.getElementById('turnText');
+    const infoEl = document.getElementById('infoText');
+    turnEl.textContent = currentTurn === 'attacker' ? t.turn_att : t.turn_def;
+    if (capturedCount > 0) {
+      infoEl.textContent = `${t.info_cap}${capturedCount}!`;
+    } else {
+      infoEl.textContent = currentTurn === 'attacker' ? t.info_att : t.info_def;
+    }
   }
 
-  function showVictory(w) {
-    document.getElementById('winTitle').textContent = w === 'defender' ? 'Слава Руси! Князь прорвал осаду!' : 'Осада сомкнулась! Победа Нападающих!';
-    document.getElementById('winDesc').textContent = w === 'defender' ? 'Князь благополучно достиг угловой Крепости, дружина выстояла в сече.' : 'Кольцо врагов замкнулось вокруг Князя, путь к Крепостям отрезан.';
-    document.getElementById('winModal').classList.add('active');
+  function showVictory(winner) {
+    const t = I18N[currentLang];
+    const modal = document.getElementById('winModal');
+    document.getElementById('winTitle').textContent = winner === 'defender' ? t.win_def_t : t.win_att_t;
+    document.getElementById('winDesc').textContent = winner === 'defender' ? t.win_def_d : t.win_att_d;
+    modal.classList.add('active');
   }
 
-  function copyOrderEmail() {
-    if (navigator.clipboard) navigator.clipboard.writeText('cepera744@gmail.com');
-    const box = document.getElementById('emailCopiedBox');
-    if (box) box.style.display = 'block';
-    alert('Почта cepera744@gmail.com скопирована! Вставьте её (Ctrl+V) в любое письмо для заказа набора.');
+  function closeWinAndReset() {
+    document.getElementById('winModal').classList.remove('active');
+    resetGame(true);
   }
 
   function openRules() { document.getElementById('rulesModal').classList.add('active'); }
   function closeRules() { document.getElementById('rulesModal').classList.remove('active'); }
-  function closeWinAndReset() { document.getElementById('winModal').classList.remove('active'); resetGame(); }
+  function isFullscreenActive() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || (ysdk && ysdk.screen && ysdk.screen.fullscreen && ysdk.screen.fullscreen.status === 'on'));
+  }
 
-  resetGame();
+  function updateFullscreenBtn() {
+    const btn = document.getElementById('btnFullscreen');
+    if (!btn) return;
+    const t = I18N[currentLang];
+    btn.textContent = isFullscreenActive() ? t.btn_fs_off : t.btn_fs_on;
+  }
+
+  function toggleFullscreen() {
+    if (ysdk && ysdk.screen && ysdk.screen.fullscreen) {
+      if (isFullscreenActive()) {
+        ysdk.screen.fullscreen.exit();
+      } else {
+        ysdk.screen.fullscreen.request();
+      }
+      setTimeout(() => { updateFullscreenBtn(); fitLayout(); }, 150);
+      return;
+    }
+    const el = document.documentElement;
+    if (!isFullscreenActive()) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) req.call(el).catch(() => {});
+    } else {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) exit.call(document).catch(() => {});
+    }
+  }
+
+  document.addEventListener('fullscreenchange', () => { updateFullscreenBtn(); fitLayout(); });
+  document.addEventListener('webkitfullscreenchange', () => { updateFullscreenBtn(); fitLayout(); });
+
+
+  initNewBoard();
 </script>
 </body>
 </html>
