@@ -2,11 +2,13 @@
   "name": "Тавлеи Древней Руси",
   "short_name": "Тавлеи",
   "description": "Историческая настольная стратегия IX–XI вв.",
-  "start_url": "./index.html",
+  "start_url": "/tavlei/",
+  "scope": "/tavlei/",
   "display": "fullscreen",
   "orientation": "any",
   "background_color": "#1c1510",
   "theme_color": "#1c1510",
+  "lang": "ru",
   "icons": [
     {
       "src": "icon-512.png",
