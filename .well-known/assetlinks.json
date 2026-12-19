@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.cepera744_web.twa",
+        "sha256_cert_fingerprints": ["34:66:D5:31:1B:65:67:40:7D:01:2C:47:F8:86:2E:18:96:FA:35:04:B0:38:89:33:39:6E:14:C9:82:CA:AF:55"]
+      }
+    }]
