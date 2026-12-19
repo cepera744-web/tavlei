@@ -13,17 +13,18 @@
   (function() {
     const host = location.hostname;
     const search = location.search;
+    const isVk = search.includes('vk_app_id') || document.referrer.includes('vk.com') || document.referrer.includes('vk.ru');
+
     if (host.includes('yandex') || search.includes('ysdk')) {
       const s = document.createElement('script');
       s.src = '/sdk.js';
       document.head.appendChild(s);
-    } else if (host.includes('vk.com') || search.includes('vk_app_id')) {
+    } else if (isVk) {
       const s = document.createElement('script');
       s.src = 'https://unpkg.com';
       s.onload = () => { if (window.vkBridge) vkBridge.send('VKWebAppInit'); };
       document.head.appendChild(s);
-    }
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    } else if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   })();
