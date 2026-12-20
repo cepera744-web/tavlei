@@ -11,10 +11,20 @@
 <title>Тавлеи Древней Руси</title>
 <script src="https://unpkg.com"></script>
 <script>
-  if (window.vkBridge) { vkBridge.send('VKWebAppInit'); }
-  if (location.hostname.includes('yandex') || location.search.includes('ysdk')) {
-    document.write('<scr' + 'ipt src="/sdk.js"><\/scr' + 'ipt>');
-  }
+  (function() {
+    var s = document.createElement('script');
+    s.src = 'https://jsdelivr.net' + '@vkontakte/vk-bridge/dist/browser.min.js';
+    s.onload = function() {
+      if (window.vkBridge) { vkBridge.send('VKWebAppInit'); }
+    };
+    document.head.appendChild(s);
+
+    if (location.hostname.includes('yandex') || location.search.includes('ysdk')) {
+      var y = document.createElement('script');
+      y.src = '/sdk.js';
+      document.head.appendChild(y);
+    }
+  })();
 </script>
 
 <style>
