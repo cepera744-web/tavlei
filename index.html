@@ -9,25 +9,12 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-512.png">
 <title>Тавлеи Древней Руси</title>
+<script src="https://unpkg.com"></script>
 <script>
-  (function() {
-    const host = location.hostname;
-    const search = location.search;
-    const isVk = search.includes('vk_app_id') || document.referrer.includes('vk.com') || document.referrer.includes('vk.ru');
-
-    if (host.includes('yandex') || search.includes('ysdk')) {
-      const s = document.createElement('script');
-      s.src = '/sdk.js';
-      document.head.appendChild(s);
-    } else if (isVk) {
-      const s = document.createElement('script');
-      s.src = 'https://unpkg.com' + '@vkontakte/vk-bridge/dist/browser.min.js';
-      s.onload = () => { if (window.vkBridge) vkBridge.send('VKWebAppInit'); };
-      document.head.appendChild(s);
-    } else if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-  })();
+  if (window.vkBridge) { vkBridge.send('VKWebAppInit'); }
+  if (location.hostname.includes('yandex') || location.search.includes('ysdk')) {
+    document.write('<scr' + 'ipt src="/sdk.js"><\/scr' + 'ipt>');
+  }
 </script>
 
 <style>
